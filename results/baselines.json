@@ -1,0 +1,72 @@
+{
+  "teacher": {
+    "params": 2727402,
+    "size_mb": 10.4042,
+    "test": {
+      "seg_miou": 0.5000130676474598,
+      "pixel_acc": 0.9278774261474609,
+      "cls_top1": 0.298828125,
+      "binary_f1": 0.9933920704845814,
+      "n_samples": 512,
+      "multi_task_score": 0.5974110877106804
+    },
+    "multi_task_score": 0.5974110877106804,
+    "role": "teacher",
+    "config": {
+      "dim": 192,
+      "depth": 6,
+      "heads": 3,
+      "img_size": 64,
+      "patch": 8,
+      "epochs": 8,
+      "batch_size": 64,
+      "lr": 0.0003,
+      "seed": 42
+    },
+    "train_time_s": 59.185,
+    "best_epoch": 8,
+    "best_val_score": 0.5919479035166324,
+    "checkpoint": "artifacts/ckpt/teacher.pt",
+    "dataset_source": "synthetic-road-scene",
+    "n_train": 2048,
+    "n_test": 512,
+    "fp32_size_bytes": 10909608
+  },
+  "student": {
+    "params": 476490,
+    "size_mb": 1.8177,
+    "test": {
+      "seg_miou": 0.46572639581675723,
+      "pixel_acc": 0.9166736602783203,
+      "cls_top1": 0.255859375,
+      "binary_f1": 0.9956140350877193,
+      "n_samples": 512,
+      "multi_task_score": 0.5723999353014921
+    },
+    "multi_task_score": 0.5723999353014921,
+    "role": "student",
+    "config": {
+      "dim": 96,
+      "depth": 4,
+      "heads": 3,
+      "img_size": 64,
+      "patch": 8,
+      "epochs": 8,
+      "batch_size": 64,
+      "lr": 0.0003,
+      "seed": 42
+    },
+    "train_time_s": 24.839,
+    "best_epoch": 8,
+    "best_val_score": 0.5487970701874879,
+    "checkpoint": "artifacts/ckpt/student.pt",
+    "dataset_source": "synthetic-road-scene",
+    "n_train": 2048,
+    "n_test": 512,
+    "fp32_size_bytes": 1905960
+  },
+  "comparison": {
+    "delta_multi_task_score_student_minus_teacher": -0.025011152409188275,
+    "size_ratio_teacher_over_student": 5.7238
+  }
+}
