@@ -1,0 +1,226 @@
+{
+  "dataset_source": "synthetic-road-scene",
+  "seed": 42,
+  "device": "cpu",
+  "torch_version": "2.14.0",
+  "torch_threads": 4,
+  "warmup": 20,
+  "iters": 200,
+  "batch_size": 8,
+  "variants": {
+    "pytorch_fp32": {
+      "name": "pytorch_fp32",
+      "p50_ms": 0.9925620106514543,
+      "p95_ms": 1.080304513743613,
+      "p99_ms": 1.1551203293493013,
+      "mean_ms": 1.0044893392478116,
+      "std_ms": 0.04427260909712517,
+      "img_per_s": 2419.990647159706,
+      "batch_p50_ms": 3.2802500063553452,
+      "batch_size": 8,
+      "size_mb": 1.8169,
+      "metrics": {
+        "seg_miou": 0.5320914016945512,
+        "pixel_acc": 0.9350953102111816,
+        "cls_top1": 0.31640625,
+        "binary_f1": 0.9956043956043955,
+        "n_samples": 512,
+        "multi_task_score": 0.6147006824329823
+      },
+      "multi_task_score": 0.6147006824329823,
+      "accuracy_per_ms": 0.6193070819117206,
+      "speedup_vs_fp32": 1.0,
+      "note": "PyTorch eager FP32 (folded)"
+    },
+    "pytorch_int8": {
+      "name": "pytorch_int8",
+      "p50_ms": 1.7898335063364357,
+      "p95_ms": 2.1149666426936156,
+      "p99_ms": 3.4473204170353675,
+      "mean_ms": 1.8764438848302234,
+      "std_ms": 0.3519838743921823,
+      "img_per_s": 1530.0298088624038,
+      "batch_p50_ms": 5.20999998843763,
+      "batch_size": 8,
+      "size_mb": 0.4733,
+      "metrics": {
+        "seg_miou": 0.5299889925234882,
+        "pixel_acc": 0.9350886344909668,
+        "cls_top1": 0.318359375,
+        "binary_f1": 0.9956043956043955,
+        "n_samples": 512,
+        "multi_task_score": 0.614650921042628
+      },
+      "multi_task_score": 0.614650921042628,
+      "accuracy_per_ms": 0.3434123447050341,
+      "speedup_vs_fp32": 0.5545554975574818,
+      "note": "FX graph-mode static INT8 (QNNPACK), 8-bit calibration"
+    },
+    "pytorch_int4": {
+      "name": "pytorch_int4",
+      "p50_ms": 1.0304374882252887,
+      "p95_ms": 1.355956532643175,
+      "p99_ms": 2.190566579811275,
+      "mean_ms": 1.0932804192998447,
+      "std_ms": 0.278013768591807,
+      "img_per_s": 2091.1081172980716,
+      "batch_p50_ms": 3.727249990333803,
+      "batch_size": 8,
+      "size_mb": 0.2791,
+      "metrics": {
+        "seg_miou": 0.5112516791403127,
+        "pixel_acc": 0.929084300994873,
+        "cls_top1": 0.302734375,
+        "binary_f1": 0.9956043956043955,
+        "n_samples": 512,
+        "multi_task_score": 0.6031968165815694
+      },
+      "multi_task_score": 0.6031968165815694,
+      "accuracy_per_ms": 0.5853793398185161,
+      "speedup_vs_fp32": 0.9632433039299969,
+      "note": "Weight-only INT4 per-channel (simulated; FP32 activations)"
+    },
+    "onnxruntime_fp32": {
+      "name": "onnxruntime_fp32",
+      "p50_ms": 0.3966670046793297,
+      "p95_ms": 0.8058167179115114,
+      "p99_ms": 1.0903226776281363,
+      "mean_ms": 0.44408024492440745,
+      "std_ms": 0.1450674882083452,
+      "img_per_s": 2743.7018587533335,
+      "batch_p50_ms": 2.4538750003557652,
+      "batch_size": 8,
+      "size_mb": 1.8485326766967773,
+      "metrics": {
+        "seg_miou": 0.5320914016945512,
+        "pixel_acc": 0.9350953102111816,
+        "cls_top1": 0.31640625,
+        "binary_f1": 0.9956043956043955,
+        "n_samples": 512,
+        "multi_task_score": 0.6147006824329823
+      },
+      "multi_task_score": 0.6147006824329823,
+      "accuracy_per_ms": 1.5496642654458077,
+      "speedup_vs_fp32": 2.5022550374560475,
+      "note": "ONNX Runtime FP32 (CPUExecutionProvider)",
+      "onnx_parity_vs_pytorch": {
+        "seg": {
+          "max_abs_err": 9.5367431640625e-06,
+          "mean_abs_err": 3.255390765843913e-07
+        },
+        "cls": {
+          "max_abs_err": 1.430511474609375e-06,
+          "mean_abs_err": 2.0198118022562994e-07
+        },
+        "binary": {
+          "max_abs_err": 1.1920928955078125e-06,
+          "mean_abs_err": 2.227025106549263e-07
+        },
+        "overall": {
+          "max_abs_err": 9.5367431640625e-06
+        }
+      }
+    },
+    "onnxruntime_int8": {
+      "name": "onnxruntime_int8",
+      "p50_ms": 0.5610829975921661,
+      "p95_ms": 0.6004423237754963,
+      "p99_ms": 0.6664684246061359,
+      "mean_ms": 0.5673772950831335,
+      "std_ms": 0.02955358377248738,
+      "img_per_s": 2823.5792238480826,
+      "batch_p50_ms": 2.786666475003585,
+      "batch_size": 8,
+      "size_mb": 0.6192493438720703,
+      "metrics": {
+        "seg_miou": 0.5299889925234882,
+        "pixel_acc": 0.9350886344909668,
+        "cls_top1": 0.318359375,
+        "binary_f1": 0.9956043956043955,
+        "n_samples": 512,
+        "multi_task_score": 0.614650921042628
+      },
+      "multi_task_score": 0.614650921042628,
+      "accuracy_per_ms": 1.0954723698282491,
+      "speedup_vs_fp32": 1.769011028512607,
+      "note": "ONNX Runtime static QDQ INT8"
+    },
+    "pytorch_int4_lora_unfolded": {
+      "name": "pytorch_int4_lora_unfolded",
+      "p50_ms": 1.4397920022020116,
+      "p95_ms": 1.8311711479327641,
+      "p99_ms": 2.7899259104742655,
+      "mean_ms": 1.50716789328726,
+      "std_ms": 0.3477574439824679,
+      "img_per_s": 1646.7314548041315,
+      "batch_p50_ms": 4.818125496967696,
+      "batch_size": 8,
+      "size_mb": 0.4666,
+      "metrics": {
+        "seg_miou": 0.5112516791403127,
+        "pixel_acc": 0.929084300994873,
+        "cls_top1": 0.302734375,
+        "binary_f1": 0.9956043956043955,
+        "n_samples": 512,
+        "multi_task_score": 0.6031968165815694
+      },
+      "multi_task_score": 0.6031968165815694,
+      "accuracy_per_ms": 0.41894719213542153,
+      "speedup_vs_fp32": 0.6893787499398762,
+      "note": "INT4 base + r=8 LoRA adapters (B=0 init, update arithmetic still executed)"
+    },
+    "pytorch_int4_lora_folded": {
+      "name": "pytorch_int4_lora_folded",
+      "p50_ms": 1.0322710004402325,
+      "p95_ms": 1.5115187416085965,
+      "p99_ms": 3.4688345724134644,
+      "mean_ms": 1.174031619593734,
+      "std_ms": 0.9038765704599769,
+      "img_per_s": 2326.21681109072,
+      "batch_p50_ms": 3.299457996035926,
+      "batch_size": 8,
+      "size_mb": 0.2791,
+      "metrics": {
+        "seg_miou": 0.5112516791403127,
+        "pixel_acc": 0.929084300994873,
+        "cls_top1": 0.302734375,
+        "binary_f1": 0.9956043956043955,
+        "n_samples": 512,
+        "multi_task_score": 0.6031968165815694
+      },
+      "multi_task_score": 0.6031968165815694,
+      "accuracy_per_ms": 0.5843395933086604,
+      "speedup_vs_fp32": 0.9615323982056616,
+      "note": "Adapters merged and re-quantized; identical module/param/op count to INT4 base"
+    },
+    "tensorrt": {
+      "name": "tensorrt",
+      "skipped": true,
+      "available": false,
+      "reason": "TensorRT not importable (ModuleNotFoundError: No module named 'tensorrt'); skipped cleanly.",
+      "version": null,
+      "note": "TensorRT not importable (ModuleNotFoundError: No module named 'tensorrt'); skipped cleanly."
+    }
+  },
+  "lora_overhead": {
+    "unfolded_p50_ms": 1.4397920022020116,
+    "folded_p50_ms": 1.0322710004402325,
+    "base_int4_p50_ms": 1.0304374882252887,
+    "overhead_ms": 0.4075210017617792,
+    "overhead_percent": 39.47810231886624,
+    "folded_vs_base_ms": 0.0018335122149437666,
+    "zero_overhead_structure": {
+      "params": 476298,
+      "num_modules": 48,
+      "ops": 135,
+      "structure_identical": true
+    }
+  },
+  "tensorrt": {
+    "available": false,
+    "skipped": true,
+    "reason": "TensorRT not importable (ModuleNotFoundError: No module named 'tensorrt'); skipped cleanly.",
+    "version": null
+  },
+  "notes": "INT4 is simulated weight-only fake quantization; timings measure the simulated PyTorch path, not a native INT4 kernel. Accuracy/ms uses the matched PyTorch accuracy for each ONNX variant."
+}

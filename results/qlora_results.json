@@ -1,0 +1,216 @@
+{
+  "dataset_source": "synthetic-road-scene",
+  "seed": 42,
+  "device": "cpu",
+  "base_precision": "INT4 weights per-channel (simulated), FP32 activations",
+  "distillation": "dual (feature matching + logit KD)",
+  "fold_tolerance": {
+    "metric_abs_delta": 0.02,
+    "logit_max_abs_err": 5.0
+  },
+  "teacher_metrics": {
+    "seg_miou": 0.6027062022477514,
+    "pixel_acc": 0.940190315246582,
+    "cls_top1": 0.333984375,
+    "binary_f1": 0.9933920704845814,
+    "n_samples": 512,
+    "multi_task_score": 0.6433608825774443
+  },
+  "runs": [
+    {
+      "rank": 4,
+      "alpha": 8,
+      "base": {
+        "metrics": {
+          "seg_miou": 0.5112516791403127,
+          "pixel_acc": 0.929084300994873,
+          "cls_top1": 0.302734375,
+          "binary_f1": 0.9956043956043955,
+          "n_samples": 512,
+          "multi_task_score": 0.6031968165815694
+        },
+        "size_mb": 0.2791,
+        "simulated_int4": true
+      },
+      "adapters": {
+        "trainable_params": 28650,
+        "total_params": 500874,
+        "trainable_percent": 5.720001,
+        "lora_params": 24576
+      },
+      "fine_tune": {
+        "epochs": 3,
+        "train_time_s": 18.716,
+        "best_epoch": 2,
+        "best_val_score": 0.6078148540016929
+      },
+      "adapted_unfolded": {
+        "metrics": {
+          "seg_miou": 0.5243831229756067,
+          "pixel_acc": 0.9341497421264648,
+          "cls_top1": 0.32421875,
+          "binary_f1": 0.9956043956043955,
+          "n_samples": 512,
+          "multi_task_score": 0.6147354228600007
+        },
+        "size_mb": 0.3728
+      },
+      "folded": {
+        "metrics": {
+          "seg_miou": 0.5131946374555576,
+          "pixel_acc": 0.9315552711486816,
+          "cls_top1": 0.32421875,
+          "binary_f1": 0.9944994499449945,
+          "n_samples": 512,
+          "multi_task_score": 0.6106376124668507
+        },
+        "size_mb": 0.2791,
+        "folding": "merged B@A*scale, re-quantized INT4 per-channel"
+      },
+      "fold_parity": {
+        "seg": {
+          "max_abs_err": 2.408787965774536,
+          "mean_abs_err": 0.25381356477737427,
+          "cosine_sim": 0.9919773936271667,
+          "rel_l2": 0.1405588835477829,
+          "n_elements": 1572864
+        },
+        "cls": {
+          "max_abs_err": 2.994502067565918,
+          "mean_abs_err": 0.25902897119522095,
+          "cosine_sim": 0.9741738438606262,
+          "rel_l2": 0.22826193273067474,
+          "n_elements": 4736
+        },
+        "binary": {
+          "max_abs_err": 0.9223883152008057,
+          "mean_abs_err": 0.14762571454048157,
+          "cosine_sim": 0.9964591860771179,
+          "rel_l2": 0.08464395254850388,
+          "n_elements": 256
+        },
+        "overall": {
+          "max_abs_err": 2.994502067565918,
+          "mean_abs_err": 0.22015608350435892
+        }
+      },
+      "fold_tolerance": {
+        "metric_abs_delta": 0.02,
+        "logit_max_abs_err": 5.0
+      },
+      "fold_pass": true,
+      "metric_delta_after_folding": {
+        "seg_miou": -0.01118848552004914,
+        "cls_top1": 0.0,
+        "binary_f1": -0.001104945659401002,
+        "multi_task_score": -0.004097810393150048
+      },
+      "zero_overhead": {
+        "params": 476298,
+        "num_modules": 48,
+        "ops": 135,
+        "structure_identical": true
+      },
+      "recovery_vs_teacher": 0.18526,
+      "teacher_score": 0.6433608825774443
+    },
+    {
+      "rank": 8,
+      "alpha": 16,
+      "base": {
+        "metrics": {
+          "seg_miou": 0.5112516791403127,
+          "pixel_acc": 0.929084300994873,
+          "cls_top1": 0.302734375,
+          "binary_f1": 0.9956043956043955,
+          "n_samples": 512,
+          "multi_task_score": 0.6031968165815694
+        },
+        "size_mb": 0.2791,
+        "simulated_int4": true
+      },
+      "adapters": {
+        "trainable_params": 53226,
+        "total_params": 525450,
+        "trainable_percent": 10.129603,
+        "lora_params": 49152
+      },
+      "fine_tune": {
+        "epochs": 3,
+        "train_time_s": 21.159,
+        "best_epoch": 2,
+        "best_val_score": 0.6108488753022954
+      },
+      "adapted_unfolded": {
+        "metrics": {
+          "seg_miou": 0.5304465963883453,
+          "pixel_acc": 0.9347844123840332,
+          "cls_top1": 0.318359375,
+          "binary_f1": 0.9956043956043955,
+          "n_samples": 512,
+          "multi_task_score": 0.614803455664247
+        },
+        "size_mb": 0.4666
+      },
+      "folded": {
+        "metrics": {
+          "seg_miou": 0.5152295144942671,
+          "pixel_acc": 0.9318103790283203,
+          "cls_top1": 0.326171875,
+          "binary_f1": 0.9944994499449945,
+          "n_samples": 512,
+          "multi_task_score": 0.6119669464797539
+        },
+        "size_mb": 0.2791,
+        "folding": "merged B@A*scale, re-quantized INT4 per-channel"
+      },
+      "fold_parity": {
+        "seg": {
+          "max_abs_err": 2.4650354385375977,
+          "mean_abs_err": 0.25501886010169983,
+          "cosine_sim": 0.9917685985565186,
+          "rel_l2": 0.14115145802497864,
+          "n_elements": 1572864
+        },
+        "cls": {
+          "max_abs_err": 2.4222030639648438,
+          "mean_abs_err": 0.26119565963745117,
+          "cosine_sim": 0.9753575325012207,
+          "rel_l2": 0.22482901811599731,
+          "n_elements": 4736
+        },
+        "binary": {
+          "max_abs_err": 0.8799710273742676,
+          "mean_abs_err": 0.16636228561401367,
+          "cosine_sim": 0.9963415265083313,
+          "rel_l2": 0.08845823258161545,
+          "n_elements": 256
+        },
+        "overall": {
+          "max_abs_err": 2.4650354385375977,
+          "mean_abs_err": 0.22752560178438822
+        }
+      },
+      "fold_tolerance": {
+        "metric_abs_delta": 0.02,
+        "logit_max_abs_err": 5.0
+      },
+      "fold_pass": true,
+      "metric_delta_after_folding": {
+        "seg_miou": -0.015217081894078222,
+        "cls_top1": 0.0078125,
+        "binary_f1": -0.001104945659401002,
+        "multi_task_score": -0.0028365091844930745
+      },
+      "zero_overhead": {
+        "params": 476298,
+        "num_modules": 48,
+        "ops": 135,
+        "structure_identical": true
+      },
+      "recovery_vs_teacher": 0.218358,
+      "teacher_score": 0.6433608825774443
+    }
+  ],
+  "all_fold_pass": true
+}
