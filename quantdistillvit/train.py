@@ -78,10 +78,6 @@ def train(
     log_path = Path(cfg.artifact_dir) / "logs" / f"{run_name}.jsonl"
     ensure_dir(log_path.parent)
 
-    optimizer = torch.optim.AdamW(model.parameters(), lr=cfg.lr, weight_decay=cfg.weight_decay)
-    scheduler = torch.optim.lr_scheduler.LambdaLR(
-        optimizer, lambda epoch: _cosine_factor(epoch, max(1, cfg.epochs))
-    )
     teacher = None
     distill = None
     if hooks:
@@ -91,6 +87,14 @@ def train(
             teacher.eval()
             for param in teacher.parameters():
                 param.requires_grad_(False)
+
+    trainable = list(model.parameters())
+    if distill is not None and any(p.requires_grad for p in distill.parameters()):
+        trainable += list(distill.parameters())
+    optimizer = torch.optim.AdamW(trainable, lr=cfg.lr, weight_decay=cfg.weight_decay)
+    scheduler = torch.optim.lr_scheduler.LambdaLR(
+        optimizer, lambda epoch: _cosine_factor(epoch, max(1, cfg.epochs))
+    )
 
     best_score = -1.0
     best_epoch = -1
