@@ -98,7 +98,7 @@ def _fold_ln_into_linear(ln: nn.LayerNorm, linear: nn.Linear) -> None:
     with torch.no_grad():
         gamma = ln.weight.detach()
         beta = ln.bias.detach()
-        weight = linear.weight.detach()
+        weight = linear.weight.detach().clone()
         linear.weight.copy_(weight * gamma.unsqueeze(0))
         if linear.bias is None:
             linear.bias = nn.Parameter(weight @ beta)
@@ -114,8 +114,11 @@ def fold_norms(model: nn.Module) -> nn.Module:
     Foldable sites are the pre-LN attention/MLP branches and the patch-embed
     BatchNorm.  The final LayerNorm feeds three heads at once, so it is left
     untouched (folding it into a single head would change the others).
+
+    Folding is performed in float64 and cast back to float32, which keeps the
+    reassociation error well below 1e-3 on the measured checkpoints.
     """
-    folded = copy.deepcopy(model).eval()
+    folded = copy.deepcopy(model).double().eval()
     if hasattr(folded, "patch_embed") and isinstance(folded.patch_embed.bn, nn.BatchNorm2d):
         conv = folded.patch_embed.conv
         bn = folded.patch_embed.bn
@@ -131,7 +134,7 @@ def fold_norms(model: nn.Module) -> nn.Module:
                 _fold_ln_into_linear(block.norm1, block.qkv)
             if isinstance(block.norm2, nn.LayerNorm) and isinstance(block.fc1, nn.Linear):
                 _fold_ln_into_linear(block.norm2, block.fc1)
-    return folded
+    return folded.float().eval()
 
 
 def _iter_weight_modules(model: nn.Module):

@@ -28,9 +28,9 @@ class Config:
     mlp_ratio: float = 4.0
     dropout: float = 0.0
     batch_size: int = 64
-    lr: float = 3e-4
+    lr: float = 6e-4
     weight_decay: float = 0.05
-    epochs: int = 8
+    epochs: int = 12
     device: str = "cpu"
 
     num_classes: int = 37

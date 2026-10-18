@@ -8,9 +8,9 @@ heads: 3
 mlp_ratio: 4.0
 dropout: 0.0
 batch_size: 64
-lr: 0.0003
+lr: 0.0006
 weight_decay: 0.05
-epochs: 8
+epochs: 12
 device: cpu
 num_classes: 37
 seg_classes: 3

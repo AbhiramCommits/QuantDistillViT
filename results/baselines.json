@@ -3,14 +3,14 @@
     "params": 2727402,
     "size_mb": 10.4042,
     "test": {
-      "seg_miou": 0.5000130676474598,
-      "pixel_acc": 0.9278774261474609,
-      "cls_top1": 0.298828125,
+      "seg_miou": 0.6027062022477514,
+      "pixel_acc": 0.940190315246582,
+      "cls_top1": 0.333984375,
       "binary_f1": 0.9933920704845814,
       "n_samples": 512,
-      "multi_task_score": 0.5974110877106804
+      "multi_task_score": 0.6433608825774443
     },
-    "multi_task_score": 0.5974110877106804,
+    "multi_task_score": 0.6433608825774443,
     "role": "teacher",
     "config": {
       "dim": 192,
@@ -18,14 +18,14 @@
       "heads": 3,
       "img_size": 64,
       "patch": 8,
-      "epochs": 8,
+      "epochs": 20,
       "batch_size": 64,
-      "lr": 0.0003,
+      "lr": 0.0006,
       "seed": 42
     },
-    "train_time_s": 59.185,
-    "best_epoch": 8,
-    "best_val_score": 0.5919479035166324,
+    "train_time_s": 341.153,
+    "best_epoch": 20,
+    "best_val_score": 0.6386152655623409,
     "checkpoint": "artifacts/ckpt/teacher.pt",
     "dataset_source": "synthetic-road-scene",
     "n_train": 2048,
@@ -36,14 +36,14 @@
     "params": 476490,
     "size_mb": 1.8177,
     "test": {
-      "seg_miou": 0.46572639581675723,
-      "pixel_acc": 0.9166736602783203,
-      "cls_top1": 0.255859375,
-      "binary_f1": 0.9956140350877193,
+      "seg_miou": 0.5320914016945512,
+      "pixel_acc": 0.9350953102111816,
+      "cls_top1": 0.31640625,
+      "binary_f1": 0.9956043956043955,
       "n_samples": 512,
-      "multi_task_score": 0.5723999353014921
+      "multi_task_score": 0.6147006824329823
     },
-    "multi_task_score": 0.5723999353014921,
+    "multi_task_score": 0.6147006824329823,
     "role": "student",
     "config": {
       "dim": 96,
@@ -51,14 +51,14 @@
       "heads": 3,
       "img_size": 64,
       "patch": 8,
-      "epochs": 8,
+      "epochs": 12,
       "batch_size": 64,
-      "lr": 0.0003,
+      "lr": 0.0006,
       "seed": 42
     },
-    "train_time_s": 24.839,
-    "best_epoch": 8,
-    "best_val_score": 0.5487970701874879,
+    "train_time_s": 53.774,
+    "best_epoch": 11,
+    "best_val_score": 0.6098445776051661,
     "checkpoint": "artifacts/ckpt/student.pt",
     "dataset_source": "synthetic-road-scene",
     "n_train": 2048,
@@ -66,7 +66,7 @@
     "fp32_size_bytes": 1905960
   },
   "comparison": {
-    "delta_multi_task_score_student_minus_teacher": -0.025011152409188275,
+    "delta_multi_task_score_student_minus_teacher": -0.028660200144462022,
     "size_ratio_teacher_over_student": 5.7238
   }
 }
