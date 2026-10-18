@@ -1,0 +1,63 @@
+{
+  "tolerance": 0.001,
+  "cases": {
+    "teacher": {
+      "max_abs_err": 0.00018650293350219727,
+      "per_head": {
+        "seg": {
+          "max_abs_err": 0.00012183189392089844,
+          "mean_abs_err": 1.983287620532792e-05,
+          "cosine_sim": 1.000171184539795,
+          "rel_l2": 1.1632284440565854e-05,
+          "n_elements": 3145728
+        },
+        "cls": {
+          "max_abs_err": 0.00018650293350219727,
+          "mean_abs_err": 1.5684887330280617e-05,
+          "cosine_sim": 0.9999997615814209,
+          "rel_l2": 1.588115446793381e-05,
+          "n_elements": 9472
+        },
+        "binary": {
+          "max_abs_err": 0.00010645389556884766,
+          "mean_abs_err": 1.7693047993816435e-05,
+          "cosine_sim": 1.0,
+          "rel_l2": 1.153256744146347e-05,
+          "n_elements": 512
+        }
+      },
+      "pass": true,
+      "tolerance": 0.001
+    },
+    "student": {
+      "max_abs_err": 0.0002038329839706421,
+      "per_head": {
+        "seg": {
+          "max_abs_err": 0.00016510486602783203,
+          "mean_abs_err": 2.7055712052970193e-05,
+          "cosine_sim": 1.000227689743042,
+          "rel_l2": 1.919818350870628e-05,
+          "n_elements": 3145728
+        },
+        "cls": {
+          "max_abs_err": 0.0002038329839706421,
+          "mean_abs_err": 1.754695040290244e-05,
+          "cosine_sim": 1.0000001192092896,
+          "rel_l2": 2.4105538614094257e-05,
+          "n_elements": 9472
+        },
+        "binary": {
+          "max_abs_err": 0.00011146068572998047,
+          "mean_abs_err": 1.824277569539845e-05,
+          "cosine_sim": 1.0,
+          "rel_l2": 1.2267149031686131e-05,
+          "n_elements": 512
+        }
+      },
+      "pass": true,
+      "tolerance": 0.001
+    }
+  },
+  "all_pass": true,
+  "max_abs_err": 0.0002038329839706421
+}

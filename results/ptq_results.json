@@ -1,0 +1,612 @@
+{
+  "dataset_source": "synthetic-road-scene",
+  "splits": {
+    "train": 2048,
+    "val": 384,
+    "test": 512
+  },
+  "seed": 42,
+  "device": "cpu",
+  "fold_tolerance": 0.001,
+  "int4_note": "INT4 weights are simulated fake-quant; no native INT4 CPU kernel is used.",
+  "teacher": {
+    "params": 2727402,
+    "checkpoint": "artifacts/ckpt/teacher.pt",
+    "config": {
+      "dim": 192,
+      "depth": 6,
+      "heads": 3,
+      "seed": 42
+    },
+    "fp32_size_bytes": 10909608,
+    "fp32_metrics": {
+      "seg_miou": 0.5000130676474598,
+      "pixel_acc": 0.9278774261474609,
+      "cls_top1": 0.298828125,
+      "binary_f1": 0.9933920704845814,
+      "n_samples": 512,
+      "multi_task_score": 0.5974110877106804
+    },
+    "variants": {
+      "fp32": {
+        "kind": "float32",
+        "params": 2727402,
+        "metrics": {
+          "seg_miou": 0.5000130676474598,
+          "pixel_acc": 0.9278774261474609,
+          "cls_top1": 0.298828125,
+          "binary_f1": 0.9933920704845814,
+          "n_samples": 512,
+          "multi_task_score": 0.5974110877106804
+        },
+        "size_bytes": 10909608,
+        "size_mb": 10.4042,
+        "compression_ratio": 1.0,
+        "parity_vs_fp32": {
+          "seg": {
+            "max_abs_err": 0.0,
+            "mean_abs_err": 0.0,
+            "cosine_sim": 1.0001707077026367,
+            "rel_l2": 0.0,
+            "n_elements": 3145728
+          },
+          "cls": {
+            "max_abs_err": 0.0,
+            "mean_abs_err": 0.0,
+            "cosine_sim": 0.9999998807907104,
+            "rel_l2": 0.0,
+            "n_elements": 9472
+          },
+          "binary": {
+            "max_abs_err": 0.0,
+            "mean_abs_err": 0.0,
+            "cosine_sim": 0.9999998807907104,
+            "rel_l2": 0.0,
+            "n_elements": 512
+          },
+          "overall": {
+            "max_abs_err": 0.0,
+            "mean_abs_err": 0.0
+          }
+        },
+        "regression_vs_fp32": {
+          "delta_seg_miou": 0.0,
+          "delta_cls_top1": 0.0,
+          "delta_binary_f1": 0.0,
+          "delta_multi_task_score": 0.0
+        }
+      },
+      "folded_fp32": {
+        "kind": "float32",
+        "folding": "layernorm-affine+conv-bn",
+        "params": 2727018,
+        "metrics": {
+          "seg_miou": 0.5000139770130393,
+          "pixel_acc": 0.9278779029846191,
+          "cls_top1": 0.298828125,
+          "binary_f1": 0.9933920704845814,
+          "n_samples": 512,
+          "multi_task_score": 0.5974113908325402
+        },
+        "size_bytes": 10908072,
+        "size_mb": 10.4027,
+        "compression_ratio": 1.0001,
+        "parity_vs_fp32": {
+          "seg": {
+            "max_abs_err": 0.00012183189392089844,
+            "mean_abs_err": 1.983287620532792e-05,
+            "cosine_sim": 1.000171184539795,
+            "rel_l2": 1.1632284440565854e-05,
+            "n_elements": 3145728
+          },
+          "cls": {
+            "max_abs_err": 0.00018650293350219727,
+            "mean_abs_err": 1.5684887330280617e-05,
+            "cosine_sim": 0.9999997615814209,
+            "rel_l2": 1.588115446793381e-05,
+            "n_elements": 9472
+          },
+          "binary": {
+            "max_abs_err": 0.00010645389556884766,
+            "mean_abs_err": 1.7693047993816435e-05,
+            "cosine_sim": 1.0,
+            "rel_l2": 1.153256744146347e-05,
+            "n_elements": 512
+          },
+          "overall": {
+            "max_abs_err": 0.00018650293350219727,
+            "mean_abs_err": 1.7736937176474992e-05
+          }
+        },
+        "regression_vs_fp32": {
+          "delta_seg_miou": 9.093655795044953e-07,
+          "delta_cls_top1": 0.0,
+          "delta_binary_f1": 0.0,
+          "delta_multi_task_score": 3.0312185983483175e-07
+        }
+      },
+      "ptq_int8": {
+        "kind": "fx-static-int8",
+        "backend": "qnnpack",
+        "params": 17280,
+        "metrics": {
+          "seg_miou": 0.49599786948547625,
+          "pixel_acc": 0.927466869354248,
+          "cls_top1": 0.294921875,
+          "binary_f1": 0.9956043956043955,
+          "n_samples": 512,
+          "multi_task_score": 0.5955080466966239
+        },
+        "size_bytes": 2768256,
+        "size_mb": 2.64,
+        "compression_ratio": 3.941,
+        "parity_vs_fp32": {
+          "seg": {
+            "max_abs_err": 0.6967323422431946,
+            "mean_abs_err": 0.04857676103711128,
+            "cosine_sim": 0.9995456337928772,
+            "rel_l2": 0.030440811067819595,
+            "n_elements": 3145728
+          },
+          "cls": {
+            "max_abs_err": 0.2844194769859314,
+            "mean_abs_err": 0.0331210196018219,
+            "cosine_sim": 0.9994715452194214,
+            "rel_l2": 0.032469380646944046,
+            "n_elements": 9472
+          },
+          "binary": {
+            "max_abs_err": 0.1512235403060913,
+            "mean_abs_err": 0.03164372220635414,
+            "cosine_sim": 0.9998301863670349,
+            "rel_l2": 0.019643763080239296,
+            "n_elements": 512
+          },
+          "overall": {
+            "max_abs_err": 0.6967323422431946,
+            "mean_abs_err": 0.03778050094842911
+          }
+        },
+        "regression_vs_fp32": {
+          "delta_seg_miou": -0.004015198161983535,
+          "delta_cls_top1": -0.00390625,
+          "delta_binary_f1": 0.0022123251198140625,
+          "delta_multi_task_score": -0.0019030410140564724
+        }
+      },
+      "w4_per_tensor": {
+        "kind": "simulated-weight-only-int4",
+        "scheme": "per_tensor_symmetric",
+        "activations": "float32",
+        "note": "INT4 CPU kernels are not available in stock PyTorch; weights are fake-quantised.",
+        "params": 2727018,
+        "metrics": {
+          "seg_miou": 0.41092708389502036,
+          "pixel_acc": 0.910851001739502,
+          "cls_top1": 0.22265625,
+          "binary_f1": 0.9471502590673575,
+          "n_samples": 512,
+          "multi_task_score": 0.526911197654126
+        },
+        "size_bytes": 1503504,
+        "size_mb": 1.4339,
+        "compression_ratio": 7.2561,
+        "parity_vs_fp32": {
+          "seg": {
+            "max_abs_err": 2.980901002883911,
+            "mean_abs_err": 0.6020327210426331,
+            "cosine_sim": 0.9551185965538025,
+            "rel_l2": 0.3539421856403351,
+            "n_elements": 3145728
+          },
+          "cls": {
+            "max_abs_err": 4.466914176940918,
+            "mean_abs_err": 0.6396051645278931,
+            "cosine_sim": 0.7885229587554932,
+            "rel_l2": 0.6210973262786865,
+            "n_elements": 9472
+          },
+          "binary": {
+            "max_abs_err": 3.66949200630188,
+            "mean_abs_err": 0.5963002443313599,
+            "cosine_sim": 0.8865243196487427,
+            "rel_l2": 0.4748289883136749,
+            "n_elements": 512
+          },
+          "overall": {
+            "max_abs_err": 4.466914176940918,
+            "mean_abs_err": 0.6126460433006287
+          }
+        },
+        "regression_vs_fp32": {
+          "delta_seg_miou": -0.08908598375243942,
+          "delta_cls_top1": -0.076171875,
+          "delta_binary_f1": -0.046241811417223944,
+          "delta_multi_task_score": -0.07049989005655444
+        },
+        "size_mb_effective": 1.3003
+      },
+      "w4_per_channel": {
+        "kind": "simulated-weight-only-int4",
+        "scheme": "per_channel_symmetric",
+        "activations": "float32",
+        "note": "INT4 CPU kernels are not available in stock PyTorch; weights are fake-quantised.",
+        "params": 2727018,
+        "metrics": {
+          "seg_miou": 0.4879725761865612,
+          "pixel_acc": 0.923743724822998,
+          "cls_top1": 0.2578125,
+          "binary_f1": 0.9912663755458516,
+          "n_samples": 512,
+          "multi_task_score": 0.5790171505774709
+        },
+        "size_bytes": 1503504,
+        "size_mb": 1.4339,
+        "compression_ratio": 7.2561,
+        "parity_vs_fp32": {
+          "seg": {
+            "max_abs_err": 2.0652377605438232,
+            "mean_abs_err": 0.3346402943134308,
+            "cosine_sim": 0.9873534440994263,
+            "rel_l2": 0.20481592416763306,
+            "n_elements": 3145728
+          },
+          "cls": {
+            "max_abs_err": 2.17205548286438,
+            "mean_abs_err": 0.36990585923194885,
+            "cosine_sim": 0.9390248656272888,
+            "rel_l2": 0.3467250466346741,
+            "n_elements": 9472
+          },
+          "binary": {
+            "max_abs_err": 2.0732462406158447,
+            "mean_abs_err": 0.45634928345680237,
+            "cosine_sim": 0.9715366363525391,
+            "rel_l2": 0.28239354491233826,
+            "n_elements": 512
+          },
+          "overall": {
+            "max_abs_err": 2.17205548286438,
+            "mean_abs_err": 0.386965145667394
+          }
+        },
+        "regression_vs_fp32": {
+          "delta_seg_miou": -0.012040491460898584,
+          "delta_cls_top1": -0.041015625,
+          "delta_binary_f1": -0.0021256949387298274,
+          "delta_multi_task_score": -0.01839393713320947
+        },
+        "size_mb_effective": 1.3003
+      }
+    },
+    "fold_parity": {
+      "seg": {
+        "max_abs_err": 0.00012183189392089844,
+        "mean_abs_err": 1.983287620532792e-05,
+        "cosine_sim": 1.000171184539795,
+        "rel_l2": 1.1632284440565854e-05,
+        "n_elements": 3145728
+      },
+      "cls": {
+        "max_abs_err": 0.00018650293350219727,
+        "mean_abs_err": 1.5684887330280617e-05,
+        "cosine_sim": 0.9999997615814209,
+        "rel_l2": 1.588115446793381e-05,
+        "n_elements": 9472
+      },
+      "binary": {
+        "max_abs_err": 0.00010645389556884766,
+        "mean_abs_err": 1.7693047993816435e-05,
+        "cosine_sim": 1.0,
+        "rel_l2": 1.153256744146347e-05,
+        "n_elements": 512
+      },
+      "overall": {
+        "max_abs_err": 0.00018650293350219727,
+        "mean_abs_err": 1.7736937176474992e-05
+      }
+    },
+    "folding_pass": true,
+    "fold_tolerance": 0.001
+  },
+  "student": {
+    "params": 476490,
+    "checkpoint": "artifacts/ckpt/student.pt",
+    "config": {
+      "dim": 96,
+      "depth": 4,
+      "heads": 3,
+      "seed": 42
+    },
+    "fp32_size_bytes": 1905960,
+    "fp32_metrics": {
+      "seg_miou": 0.46572639581675723,
+      "pixel_acc": 0.9166736602783203,
+      "cls_top1": 0.255859375,
+      "binary_f1": 0.9956140350877193,
+      "n_samples": 512,
+      "multi_task_score": 0.5723999353014921
+    },
+    "variants": {
+      "fp32": {
+        "kind": "float32",
+        "params": 476490,
+        "metrics": {
+          "seg_miou": 0.46572639581675723,
+          "pixel_acc": 0.9166736602783203,
+          "cls_top1": 0.255859375,
+          "binary_f1": 0.9956140350877193,
+          "n_samples": 512,
+          "multi_task_score": 0.5723999353014921
+        },
+        "size_bytes": 1905960,
+        "size_mb": 1.8177,
+        "compression_ratio": 1.0,
+        "parity_vs_fp32": {
+          "seg": {
+            "max_abs_err": 0.0,
+            "mean_abs_err": 0.0,
+            "cosine_sim": 1.0002284049987793,
+            "rel_l2": 0.0,
+            "n_elements": 3145728
+          },
+          "cls": {
+            "max_abs_err": 0.0,
+            "mean_abs_err": 0.0,
+            "cosine_sim": 1.0,
+            "rel_l2": 0.0,
+            "n_elements": 9472
+          },
+          "binary": {
+            "max_abs_err": 0.0,
+            "mean_abs_err": 0.0,
+            "cosine_sim": 1.0000001192092896,
+            "rel_l2": 0.0,
+            "n_elements": 512
+          },
+          "overall": {
+            "max_abs_err": 0.0,
+            "mean_abs_err": 0.0
+          }
+        },
+        "regression_vs_fp32": {
+          "delta_seg_miou": 0.0,
+          "delta_cls_top1": 0.0,
+          "delta_binary_f1": 0.0,
+          "delta_multi_task_score": 0.0
+        }
+      },
+      "folded_fp32": {
+        "kind": "float32",
+        "folding": "layernorm-affine+conv-bn",
+        "params": 476298,
+        "metrics": {
+          "seg_miou": 0.46572524692244527,
+          "pixel_acc": 0.9166741371154785,
+          "cls_top1": 0.255859375,
+          "binary_f1": 0.9956140350877193,
+          "n_samples": 512,
+          "multi_task_score": 0.5723995523367216
+        },
+        "size_bytes": 1905192,
+        "size_mb": 1.8169,
+        "compression_ratio": 1.0004,
+        "parity_vs_fp32": {
+          "seg": {
+            "max_abs_err": 0.00016510486602783203,
+            "mean_abs_err": 2.7055712052970193e-05,
+            "cosine_sim": 1.000227689743042,
+            "rel_l2": 1.919818350870628e-05,
+            "n_elements": 3145728
+          },
+          "cls": {
+            "max_abs_err": 0.0002038329839706421,
+            "mean_abs_err": 1.754695040290244e-05,
+            "cosine_sim": 1.0000001192092896,
+            "rel_l2": 2.4105538614094257e-05,
+            "n_elements": 9472
+          },
+          "binary": {
+            "max_abs_err": 0.00011146068572998047,
+            "mean_abs_err": 1.824277569539845e-05,
+            "cosine_sim": 1.0,
+            "rel_l2": 1.2267149031686131e-05,
+            "n_elements": 512
+          },
+          "overall": {
+            "max_abs_err": 0.0002038329839706421,
+            "mean_abs_err": 2.094847938375703e-05
+          }
+        },
+        "regression_vs_fp32": {
+          "delta_seg_miou": -1.1488943119641881e-06,
+          "delta_cls_top1": 0.0,
+          "delta_binary_f1": 0.0,
+          "delta_multi_task_score": -3.829647705622108e-07
+        }
+      },
+      "ptq_int8": {
+        "kind": "fx-static-int8",
+        "backend": "qnnpack",
+        "params": 7872,
+        "metrics": {
+          "seg_miou": 0.46403389322309924,
+          "pixel_acc": 0.9162707328796387,
+          "cls_top1": 0.2578125,
+          "binary_f1": 0.9956140350877193,
+          "n_samples": 512,
+          "multi_task_score": 0.5724868094369394
+        },
+        "size_bytes": 496320,
+        "size_mb": 0.4733,
+        "compression_ratio": 3.8402,
+        "parity_vs_fp32": {
+          "seg": {
+            "max_abs_err": 0.5594346523284912,
+            "mean_abs_err": 0.0499223954975605,
+            "cosine_sim": 0.9996256828308105,
+            "rel_l2": 0.036039866507053375,
+            "n_elements": 3145728
+          },
+          "cls": {
+            "max_abs_err": 0.2958693504333496,
+            "mean_abs_err": 0.035013701766729355,
+            "cosine_sim": 0.9990304708480835,
+            "rel_l2": 0.04410162195563316,
+            "n_elements": 9472
+          },
+          "binary": {
+            "max_abs_err": 0.17184865474700928,
+            "mean_abs_err": 0.028837673366069794,
+            "cosine_sim": 0.9997714161872864,
+            "rel_l2": 0.021741535514593124,
+            "n_elements": 512
+          },
+          "overall": {
+            "max_abs_err": 0.5594346523284912,
+            "mean_abs_err": 0.03792459021011988
+          }
+        },
+        "regression_vs_fp32": {
+          "delta_seg_miou": -0.0016925025936579963,
+          "delta_cls_top1": 0.001953125,
+          "delta_binary_f1": 0.0,
+          "delta_multi_task_score": 8.687413544727907e-05
+        }
+      },
+      "w4_per_tensor": {
+        "kind": "simulated-weight-only-int4",
+        "scheme": "per_tensor_symmetric",
+        "activations": "float32",
+        "note": "INT4 CPU kernels are not available in stock PyTorch; weights are fake-quantised.",
+        "params": 476298,
+        "metrics": {
+          "seg_miou": 0.36863335464964897,
+          "pixel_acc": 0.8977909088134766,
+          "cls_top1": 0.16015625,
+          "binary_f1": 0.9556541019955654,
+          "n_samples": 512,
+          "multi_task_score": 0.4948145688817382
+        },
+        "size_bytes": 292656,
+        "size_mb": 0.2791,
+        "compression_ratio": 6.5126,
+        "parity_vs_fp32": {
+          "seg": {
+            "max_abs_err": 2.9126296043395996,
+            "mean_abs_err": 0.5316845774650574,
+            "cosine_sim": 0.9527104496955872,
+            "rel_l2": 0.3600299060344696,
+            "n_elements": 3145728
+          },
+          "cls": {
+            "max_abs_err": 3.4911677837371826,
+            "mean_abs_err": 0.46908172965049744,
+            "cosine_sim": 0.7932114601135254,
+            "rel_l2": 0.6194717288017273,
+            "n_elements": 9472
+          },
+          "binary": {
+            "max_abs_err": 2.6017415523529053,
+            "mean_abs_err": 0.9990968704223633,
+            "cosine_sim": 0.8811395764350891,
+            "rel_l2": 0.6120070219039917,
+            "n_elements": 512
+          },
+          "overall": {
+            "max_abs_err": 3.4911677837371826,
+            "mean_abs_err": 0.666621059179306
+          }
+        },
+        "regression_vs_fp32": {
+          "delta_seg_miou": -0.09709304116710826,
+          "delta_cls_top1": -0.095703125,
+          "delta_binary_f1": -0.03995993309215384,
+          "delta_multi_task_score": -0.07758536641975394
+        },
+        "size_mb_effective": 0.2271
+      },
+      "w4_per_channel": {
+        "kind": "simulated-weight-only-int4",
+        "scheme": "per_channel_symmetric",
+        "activations": "float32",
+        "note": "INT4 CPU kernels are not available in stock PyTorch; weights are fake-quantised.",
+        "params": 476298,
+        "metrics": {
+          "seg_miou": 0.4421091063099695,
+          "pixel_acc": 0.9127922058105469,
+          "cls_top1": 0.22265625,
+          "binary_f1": 0.9641350210970464,
+          "n_samples": 512,
+          "multi_task_score": 0.5429667924690054
+        },
+        "size_bytes": 292656,
+        "size_mb": 0.2791,
+        "compression_ratio": 6.5126,
+        "parity_vs_fp32": {
+          "seg": {
+            "max_abs_err": 2.04719877243042,
+            "mean_abs_err": 0.25244927406311035,
+            "cosine_sim": 0.9844772815704346,
+            "rel_l2": 0.18279069662094116,
+            "n_elements": 3145728
+          },
+          "cls": {
+            "max_abs_err": 3.1406126022338867,
+            "mean_abs_err": 0.24852247536182404,
+            "cosine_sim": 0.9425879120826721,
+            "rel_l2": 0.33420267701148987,
+            "n_elements": 9472
+          },
+          "binary": {
+            "max_abs_err": 2.0276098251342773,
+            "mean_abs_err": 0.2832953631877899,
+            "cosine_sim": 0.9651936292648315,
+            "rel_l2": 0.2652837932109833,
+            "n_elements": 512
+          },
+          "overall": {
+            "max_abs_err": 3.1406126022338867,
+            "mean_abs_err": 0.2614223708709081
+          }
+        },
+        "regression_vs_fp32": {
+          "delta_seg_miou": -0.02361728950678771,
+          "delta_cls_top1": -0.033203125,
+          "delta_binary_f1": -0.03147901399067288,
+          "delta_multi_task_score": -0.02943314283248677
+        },
+        "size_mb_effective": 0.2271
+      }
+    },
+    "fold_parity": {
+      "seg": {
+        "max_abs_err": 0.00016510486602783203,
+        "mean_abs_err": 2.7055712052970193e-05,
+        "cosine_sim": 1.000227689743042,
+        "rel_l2": 1.919818350870628e-05,
+        "n_elements": 3145728
+      },
+      "cls": {
+        "max_abs_err": 0.0002038329839706421,
+        "mean_abs_err": 1.754695040290244e-05,
+        "cosine_sim": 1.0000001192092896,
+        "rel_l2": 2.4105538614094257e-05,
+        "n_elements": 9472
+      },
+      "binary": {
+        "max_abs_err": 0.00011146068572998047,
+        "mean_abs_err": 1.824277569539845e-05,
+        "cosine_sim": 1.0,
+        "rel_l2": 1.2267149031686131e-05,
+        "n_elements": 512
+      },
+      "overall": {
+        "max_abs_err": 0.0002038329839706421,
+        "mean_abs_err": 2.094847938375703e-05
+      }
+    },
+    "folding_pass": true,
+    "fold_tolerance": 0.001
+  }
+}
