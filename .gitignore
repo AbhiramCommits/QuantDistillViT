@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+
+# Data & checkpoints
+data/
+artifacts/ckpt/
+artifacts/logs/
+artifacts/onnx/
+artifacts/*.npz
+
+# Generated artifacts are never committed except the small plots and results/
+artifacts/*
+!artifacts/plots/
+artifacts/plots/*
+!artifacts/plots/*.png
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
