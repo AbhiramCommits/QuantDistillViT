@@ -110,6 +110,7 @@ def main() -> None:
     fp32_p50 = None
 
     def run_torch(name, model, metrics, note, size_mb=None):
+        """Benchmark one PyTorch variant and register its entry."""
         stats = benchmark_callable(
             lambda x: model(x),
             warmup=args.warmup,

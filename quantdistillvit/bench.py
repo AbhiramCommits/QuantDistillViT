@@ -95,6 +95,7 @@ class OutputTuple(nn.Module):
         self.model = model
 
     def forward(self, image: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        """Return ``(seg, cls, binary)`` logits in a fixed ONNX output order."""
         out = self.model(image)
         return out["seg"], out["cls"], out["binary"]
 
@@ -147,6 +148,7 @@ class LoaderCalibrationReader:
         self.index = 0
 
     def get_next(self) -> dict[str, np.ndarray] | None:
+        """Return the next calibration sample, or ``None`` when exhausted."""
         if self.index >= len(self.samples):
             return None
         sample = self.samples[self.index]
@@ -217,6 +219,7 @@ def benchmark_onnx(
     batch = torch.randn(batch_size, 3, 64, 64, generator=generator).numpy().astype(np.float32)
 
     def run(array: np.ndarray) -> None:
+        """Run one inference with the named input tensor."""
         session.run(None, {input_name: array})
 
     for _ in range(warmup):

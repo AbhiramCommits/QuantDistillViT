@@ -22,6 +22,7 @@ def resize_bilinear(x: jnp.ndarray, out_h: int, out_w: int) -> jnp.ndarray:
     """PyTorch-compatible bilinear resize for ``[B,H,W,C]`` (align_corners=False)."""
 
     def coords(out_size: int, in_size: int):
+        """PyTorch half-pixel source coordinates and interpolation weights."""
         src = (jnp.arange(out_size, dtype=jnp.float32) + 0.5) * in_size / out_size - 0.5
         src = jnp.clip(src, 0.0, float(in_size - 1))
         lo = jnp.floor(src).astype(jnp.int32)

@@ -58,6 +58,7 @@ def attach_hidden_capture(model: nn.Module, n_blocks: int) -> nn.Module:
     """
 
     def forward_with_hidden(self, x):  # type: ignore[no-untyped-def]
+        """Return ``(task_logits, block_hidden_states)`` using temporary hooks."""
         captured: dict[int, torch.Tensor] = {}
         handles = []
         modules = dict(self.named_modules())
@@ -68,6 +69,7 @@ def attach_hidden_capture(model: nn.Module, n_blocks: int) -> nn.Module:
                 raise RuntimeError(f"cannot capture hidden state: missing module {target}")
 
             def hook(_module, inputs, _output, idx=index):
+                """Capture the input activation of a norm layer."""
                 captured[idx] = inputs[0]
 
             handles.append(module.register_forward_hook(hook))
