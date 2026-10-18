@@ -20,4 +20,5 @@ ignore = ["E501", "B008", "SIM108"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+pythonpath = ["."]
 filterwarnings = ["ignore::DeprecationWarning"]

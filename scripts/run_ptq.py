@@ -23,7 +23,7 @@ from quantdistillvit.quant import (  # noqa: E402
     ptq_int8,
 )
 from quantdistillvit.train import load_checkpoint  # noqa: E402
-from quantdistillvit.utils import human_mb, json_dump, set_seed  # noqa: E402
+from quantdistillvit.utils import checkpoint_dir, human_mb, json_dump, set_seed  # noqa: E402
 
 warnings.filterwarnings("ignore", category=DeprecationWarning)
 LOGGER = logging.getLogger(__name__)
@@ -62,7 +62,7 @@ def build_variants(model, cfg, loaders):
 
 def run_role(role: str, loaders, device: str = "cpu", max_batches: int = 4) -> dict:
     """Evaluate every variant for one checkpoint role."""
-    model, cfg, payload = load_checkpoint(f"artifacts/ckpt/{role}.pt")
+    model, cfg, payload = load_checkpoint(checkpoint_dir() / f"{role}.pt")
     model.eval()
     variants, meta = build_variants(model, cfg, loaders)
     ref_metrics = evaluate(variants["fp32"], loaders["test"], device)
@@ -105,7 +105,7 @@ def run_role(role: str, loaders, device: str = "cpu", max_batches: int = 4) -> d
     fold_parity = results["folded_fp32"]["parity_vs_fp32"]
     return {
         "params": sum(p.numel() for p in model.parameters()),
-        "checkpoint": f"artifacts/ckpt/{role}.pt",
+        "checkpoint": str(checkpoint_dir() / f"{role}.pt"),
         "config": {
             "dim": cfg.dim,
             "depth": cfg.depth,
@@ -133,7 +133,7 @@ def main() -> None:
     args = parser.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
-    _, cfg_t, _ = load_checkpoint("artifacts/ckpt/teacher.pt")
+    _, cfg_t, _ = load_checkpoint(checkpoint_dir() / "teacher.pt")
     cfg = cfg_t.with_overrides(
         synthetic=args.synthetic or cfg_t.synthetic,
         max_test=args.max_test if args.max_test is not None else cfg_t.max_test,
@@ -166,7 +166,7 @@ def main() -> None:
             "pass": role_result["folding_pass"],
             "tolerance": FOLD_TOLERANCE,
         }
-        role_model, _, _ = load_checkpoint(f"artifacts/ckpt/{role}.pt")
+        role_model, _, _ = load_checkpoint(checkpoint_dir() / f"{role}.pt")
         export_weight_scales(
             fold_norms(role_model),
             f"artifacts/quant_scales_{role}_int4.npz",

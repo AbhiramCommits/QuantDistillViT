@@ -92,6 +92,11 @@ def ensure_dir(path: str | Path) -> Path:
     return path
 
 
+def checkpoint_dir() -> Path:
+    """Checkpoint directory, overridable with ``QDV_CKPT_DIR`` for smoke runs."""
+    return Path(os.environ.get("QDV_CKPT_DIR", "artifacts/ckpt"))
+
+
 def sync_device(device: str | torch.device) -> None:
     """Synchronise CUDA if the active device is a GPU (no-op on CPU)."""
     if torch.device(device).type == "cuda" and torch.cuda.is_available():

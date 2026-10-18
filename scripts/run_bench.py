@@ -41,7 +41,13 @@ from quantdistillvit.quant import (  # noqa: E402
     ptq_int8,
 )
 from quantdistillvit.train import load_checkpoint  # noqa: E402
-from quantdistillvit.utils import ensure_dir, human_mb, json_dump, set_seed  # noqa: E402
+from quantdistillvit.utils import (  # noqa: E402
+    checkpoint_dir,
+    ensure_dir,
+    human_mb,
+    json_dump,
+    set_seed,
+)
 
 LOGGER = logging.getLogger(__name__)
 
@@ -82,7 +88,7 @@ def main() -> None:
 
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     base_cfg = load_config(args.config)
-    student, ckpt_cfg, _ = load_checkpoint("artifacts/ckpt/student.pt")
+    student, ckpt_cfg, _ = load_checkpoint(checkpoint_dir() / "student.pt")
     cfg = student_cfg(
         base_cfg,
         synthetic=args.synthetic or base_cfg.synthetic or ckpt_cfg.synthetic,

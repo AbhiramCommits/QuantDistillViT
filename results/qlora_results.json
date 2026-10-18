@@ -40,7 +40,7 @@
       },
       "fine_tune": {
         "epochs": 3,
-        "train_time_s": 18.716,
+        "train_time_s": 25.173,
         "best_epoch": 2,
         "best_val_score": 0.6078148540016929
       },
@@ -137,7 +137,7 @@
       },
       "fine_tune": {
         "epochs": 3,
-        "train_time_s": 21.159,
+        "train_time_s": 23.776,
         "best_epoch": 2,
         "best_val_score": 0.6108488753022954
       },

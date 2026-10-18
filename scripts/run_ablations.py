@@ -23,7 +23,13 @@ from quantdistillvit.model import MultiTaskViT, student_cfg  # noqa: E402
 from quantdistillvit.qat import convert_quantized, prepare_qat  # noqa: E402
 from quantdistillvit.quant import compression_ratio, model_size_bytes_variant  # noqa: E402
 from quantdistillvit.train import load_checkpoint, train  # noqa: E402
-from quantdistillvit.utils import ensure_dir, human_mb, json_dump, set_seed  # noqa: E402
+from quantdistillvit.utils import (  # noqa: E402
+    checkpoint_dir,
+    ensure_dir,
+    human_mb,
+    json_dump,
+    set_seed,
+)
 
 LOGGER = logging.getLogger(__name__)
 
@@ -164,6 +170,7 @@ def main() -> None:
     parser.add_argument("--qat-epochs", type=int, default=None)
     parser.add_argument("--synthetic", action="store_true")
     parser.add_argument("--max-train", type=int, default=None)
+    parser.add_argument("--max-val", type=int, default=None)
     parser.add_argument("--max-test", type=int, default=None)
     parser.add_argument("--csv", default="results/ablations.csv")
     parser.add_argument("--json", default="results/ablations.json")
@@ -173,13 +180,14 @@ def main() -> None:
 
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     base = load_config(args.config)
-    student_model, student_ckpt_cfg, _ = load_checkpoint("artifacts/ckpt/student.pt")
-    teacher, teacher_ckpt_cfg, _ = load_checkpoint("artifacts/ckpt/teacher.pt")
+    student_model, student_ckpt_cfg, _ = load_checkpoint(checkpoint_dir() / "student.pt")
+    teacher, teacher_ckpt_cfg, _ = load_checkpoint(checkpoint_dir() / "teacher.pt")
     cfg = student_cfg(
         base,
         epochs=args.epochs,
         synthetic=args.synthetic or base.synthetic or student_ckpt_cfg.synthetic,
         max_train=args.max_train if args.max_train is not None else base.max_train,
+        max_val=args.max_val if args.max_val is not None else base.max_val,
         max_test=args.max_test if args.max_test is not None else base.max_test,
         seed=base.seed,
     )

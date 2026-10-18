@@ -15,6 +15,7 @@ from quantdistillvit.metrics import evaluate  # noqa: E402
 from quantdistillvit.model import MultiTaskViT, student_cfg, teacher_cfg  # noqa: E402
 from quantdistillvit.train import checkpoint_summary, train  # noqa: E402
 from quantdistillvit.utils import (  # noqa: E402
+    checkpoint_dir,
     ensure_dir,
     human_mb,
     json_dump,
@@ -64,7 +65,7 @@ def main() -> None:
     set_seed(cfg.seed)
     loaders = get_dataloaders(cfg)
     model = MultiTaskViT(cfg)
-    out = args.out or f"artifacts/ckpt/{args.role}.pt"
+    out = args.out or str(checkpoint_dir() / f"{args.role}.pt")
 
     print(
         f"training {args.role}: params={sum(p.numel() for p in model.parameters()):,} "

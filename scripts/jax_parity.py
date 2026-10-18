@@ -20,7 +20,7 @@ from quantdistillvit.quant import (  # noqa: E402
     quantize_weight,
 )
 from quantdistillvit.train import load_checkpoint  # noqa: E402
-from quantdistillvit.utils import json_dump, set_seed  # noqa: E402
+from quantdistillvit.utils import checkpoint_dir, json_dump, set_seed  # noqa: E402
 
 LOGGER = logging.getLogger(__name__)
 TOLERANCES = {"fp32_max_abs_err": 2e-4, "int4_max_abs_err": 5e-3}
@@ -93,7 +93,7 @@ def main() -> None:
     from quantdistillvit.jax_ref import convert_state_dict
 
     base_cfg = load_config(args.config)
-    student, ckpt_cfg, _ = load_checkpoint("artifacts/ckpt/student.pt")
+    student, ckpt_cfg, _ = load_checkpoint(checkpoint_dir() / "student.pt")
     cfg = ckpt_cfg.with_overrides(
         synthetic=args.synthetic or base_cfg.synthetic or ckpt_cfg.synthetic,
         seed=base_cfg.seed,
