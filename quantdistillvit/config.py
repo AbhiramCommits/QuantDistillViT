@@ -7,6 +7,7 @@ from dataclasses import dataclass, fields
 from pathlib import Path
 from typing import Any
 
+import torch
 import yaml
 
 
@@ -102,4 +103,7 @@ class Config:
 def load_config(path: str | Path | None = None, **overrides: Any) -> Config:
     """Load ``path`` when given, otherwise defaults, then apply overrides."""
     cfg = Config.from_yaml(path) if path else Config()
-    return cfg.with_overrides(**overrides)
+    cfg = cfg.with_overrides(**overrides)
+    if cfg.device == "auto":
+        cfg = cfg.with_overrides(device="cuda" if torch.cuda.is_available() else "cpu")
+    return cfg

@@ -84,10 +84,12 @@ def train(
         teacher = hooks.get("teacher")
         distill = hooks.get("distill")
         if teacher is not None:
-            teacher.eval()
+            teacher.to(device).eval()
             for param in teacher.parameters():
                 param.requires_grad_(False)
 
+    if distill is not None:
+        distill.to(device)
     trainable = list(model.parameters())
     if distill is not None and any(p.requires_grad for p in distill.parameters()):
         trainable += list(distill.parameters())

@@ -262,7 +262,8 @@ def main() -> None:
             init = "random (QAT from scratch)"
             epochs_run = qat_epochs
 
-        metrics = evaluate(model, loaders["test"], device)
+        # Converted INT8 modules only have CPU kernels.
+        metrics = evaluate(model, loaders["test"], "cpu" if spec["w_bits"] == 8 else device)
         params = sum(p.numel() for p in model.parameters())
         extra = {
             "epochs_run": epochs_run,

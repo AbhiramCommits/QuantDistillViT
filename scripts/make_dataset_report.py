@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import logging
 import sys
+from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -41,8 +42,15 @@ def main() -> None:
         "notes": info["notes"],
         "batches": {split: len(loaders[split]) for split in ("train", "val", "test")},
     }
-    if "download_error" in info:
-        report["download_error"] = info["download_error"]
+    # What a constant answer scores on the test split: "dog" for F1, one breed for top-1.
+    batches = list(loaders["test"])
+    test = [(int(b), int(c)) for x in batches for b, c in zip(x["binary"], x["cls"], strict=True)]
+    positives = sum(binary for binary, _ in test)
+    counts = Counter(label for _, label in test)
+    report["constant_answer_test"] = {
+        "binary_f1": 2 * positives / (len(test) + positives),
+        "cls_top1": max(counts.values()) / len(test),
+    }
 
     json_dump(report, args.out)
     ensure_dir("artifacts")

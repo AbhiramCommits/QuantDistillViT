@@ -18,12 +18,13 @@ import torch  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from quantdistillvit.bench import (  # noqa: E402
+    OnnxModel,
     benchmark_callable,
     benchmark_onnx,
     export_onnx,
     make_onnx_session,
+    quantize_onnx_int4,
     quantize_onnx_int8,
-    tensorrt_status,
 )
 from quantdistillvit.config import load_config  # noqa: E402
 from quantdistillvit.data import get_dataloaders  # noqa: E402
@@ -37,6 +38,7 @@ from quantdistillvit.model import student_cfg  # noqa: E402
 from quantdistillvit.quant import (  # noqa: E402
     apply_weight_only_quant,
     fold_norms,
+    int8_backend,
     model_size_bytes_variant,
     ptq_int8,
 )
@@ -96,7 +98,7 @@ def main() -> None:
     )
     set_seed(cfg.seed)
     loaders = get_dataloaders(cfg)
-    device = cfg.device
+    device = "cpu"  # scripts/run_gpu.py measures the GPU kernels
     torch.manual_seed(cfg.seed)
 
     folded = fold_norms(student)
@@ -133,7 +135,7 @@ def main() -> None:
         "pytorch_int8",
         int8_model,
         int8_metrics,
-        "FX graph-mode static INT8 (QNNPACK), 8-bit calibration",
+        f"FX graph-mode static INT8 ({int8_backend()}), 8 calibration batches",
     )
     run_torch(
         "pytorch_int4",
@@ -150,6 +152,8 @@ def main() -> None:
     )
     ort_fp32 = make_onnx_session(fp32_onnx)
     ort_int8 = make_onnx_session(int8_onnx)
+    int4_onnx = quantize_onnx_int4(fp32_onnx, "artifacts/onnx/student_int4.onnx")
+    ort_int4 = make_onnx_session(int4_onnx)
 
     # Verify that ONNX FP32 matches PyTorch before reporting its latency.
     parity = _onnx_parity(folded, ort_fp32, loaders["test"], cfg.img_size)
@@ -157,7 +161,7 @@ def main() -> None:
         ort_fp32, warmup=args.warmup, iters=args.iters, batch_size=args.batch_size, seed=cfg.seed
     )
     variants["onnxruntime_fp32"] = _entry(
-        "onnxruntime_fp32", stats, fp32_metrics,
+        "onnxruntime_fp32", stats, evaluate(OnnxModel(ort_fp32), loaders["test"]),
         fp32_onnx.stat().st_size / (1024 * 1024),
         "ONNX Runtime FP32 (CPUExecutionProvider)", fp32_p50,
     )
@@ -165,9 +169,17 @@ def main() -> None:
         ort_int8, warmup=args.warmup, iters=args.iters, batch_size=args.batch_size, seed=cfg.seed
     )
     variants["onnxruntime_int8"] = _entry(
-        "onnxruntime_int8", stats, int8_metrics,
+        "onnxruntime_int8", stats, evaluate(OnnxModel(ort_int8), loaders["test"]),
         int8_onnx.stat().st_size / (1024 * 1024),
         "ONNX Runtime static QDQ INT8", fp32_p50,
+    )
+    stats = benchmark_onnx(
+        ort_int4, warmup=args.warmup, iters=args.iters, batch_size=args.batch_size, seed=cfg.seed
+    )
+    variants["onnxruntime_int4"] = _entry(
+        "onnxruntime_int4", stats, evaluate(OnnxModel(ort_int4), loaders["test"]),
+        int4_onnx.stat().st_size / (1024 * 1024),
+        "ONNX Runtime MatMulNBits: packed INT4 weights, FP32 activations", fp32_p50,
     )
     variants["onnxruntime_fp32"]["onnx_parity_vs_pytorch"] = parity
 
@@ -203,14 +215,6 @@ def main() -> None:
         "zero_overhead_structure": structure,
     }
 
-    trt = tensorrt_status()
-    variants["tensorrt"] = {
-        "name": "tensorrt",
-        "skipped": True,
-        **trt,
-        "note": trt["reason"],
-    }
-
     payload = {
         "dataset_source": loaders["info"]["source"],
         "seed": cfg.seed,
@@ -222,11 +226,10 @@ def main() -> None:
         "batch_size": args.batch_size,
         "variants": variants,
         "lora_overhead": overhead,
-        "tensorrt": trt,
         "notes": (
-            "INT4 is simulated weight-only fake quantization; timings measure the "
-            "simulated PyTorch path, not a native INT4 kernel. Accuracy/ms uses the "
-            "matched PyTorch accuracy for each ONNX variant."
+            "pytorch_int4 is fake quantization and its timing is that of an FP32 model. "
+            "onnxruntime_int4 uses real INT4 kernels. Every accuracy comes from the "
+            "variant's own outputs on the test split."
         ),
     }
     json_dump(payload, args.out)
@@ -242,7 +245,6 @@ def main() -> None:
         f"({overhead['overhead_percent']:+.2f}%), structure identical="
         f"{structure['structure_identical']}"
     )
-    print(f"TensorRT: {trt['reason']}")
     print(f"wrote {args.out}, {args.md} and {args.plot}")
 
 

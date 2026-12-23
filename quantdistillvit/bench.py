@@ -161,8 +161,13 @@ def quantize_onnx_int8(
     output_path: str | Path,
     calibration_loader,
     n_batches: int = 8,
+    symmetric: bool = False,
 ) -> Path:
-    """Static QDQ INT8 quantization via onnxruntime.quantization."""
+    """Static QDQ INT8 quantization via onnxruntime.quantization.
+
+    ``symmetric`` gives signed activations with zero point 0 and leaves biases in FP32,
+    which is the form TensorRT accepts.
+    """
     from onnxruntime.quantization import (
         CalibrationDataReader,
         QuantFormat,
@@ -185,11 +190,45 @@ def quantize_onnx_int8(
         reader,
         quant_format=QuantFormat.QDQ,
         per_channel=True,
-        activation_type=QuantType.QUInt8,
+        activation_type=QuantType.QInt8 if symmetric else QuantType.QUInt8,
         weight_type=QuantType.QInt8,
+        extra_options={"ActivationSymmetric": symmetric, "QuantizeBias": not symmetric},
     )
     LOGGER.info("quantized ONNX model to %s (%.3f MB)", output_path, output_path.stat().st_size / 1e6)
     return output_path
+
+
+def quantize_onnx_int4(
+    input_path: str | Path, output_path: str | Path, block_size: int = 32
+) -> Path:
+    """Store MatMul weights as packed INT4 (ONNX Runtime ``MatMulNBits`` kernels).
+
+    The kernels take FP32 activations. Convolution and Gemm weights stay FP32 because ONNX
+    Runtime has no 4-bit kernel for them.
+    """
+    import onnx
+    from onnxruntime.quantization.matmul_nbits_quantizer import MatMulNBitsQuantizer
+
+    quantizer = MatMulNBitsQuantizer(
+        onnx.load(str(input_path)), block_size=block_size, is_symmetric=True, accuracy_level=4
+    )
+    quantizer.process()
+    quantizer.model.save_model_to_file(str(output_path))
+    return Path(output_path)
+
+
+class OnnxModel(nn.Module):
+    """Run an ONNX Runtime session through the PyTorch evaluation code."""
+
+    def __init__(self, session) -> None:
+        super().__init__()
+        self.session = session
+        self.input_name = session.get_inputs()[0].name
+
+    def forward(self, image: torch.Tensor) -> dict[str, torch.Tensor]:
+        """Return the three heads' logits."""
+        outputs = self.session.run(None, {self.input_name: image.cpu().numpy()})
+        return dict(zip(("seg", "cls", "binary"), map(torch.from_numpy, outputs), strict=True))
 
 
 def make_onnx_session(path: str | Path, threads: int = 0):
@@ -241,26 +280,3 @@ def benchmark_onnx(
     stats["img_per_s"] = float(batch_size * batch_iters / max(1e-9, sum(batch_times)))
     stats["batch_p50_ms"] = float(np.median(batch_times) * 1000.0)
     return stats
-
-
-def tensorrt_status() -> dict[str, Any]:
-    """Detect TensorRT; report availability without attempting a CPU build."""
-    try:
-        import tensorrt as trt  # noqa: F401
-
-        return {
-            "available": True,
-            "skipped": True,
-            "reason": (
-                "TensorRT imported, but engine construction requires a CUDA device and "
-                "plan files; this CPU-only study does not benchmark it."
-            ),
-            "version": getattr(trt, "__version__", "unknown"),
-        }
-    except Exception as exc:
-        return {
-            "available": False,
-            "skipped": True,
-            "reason": f"TensorRT not importable ({type(exc).__name__}: {exc}); skipped cleanly.",
-            "version": None,
-        }

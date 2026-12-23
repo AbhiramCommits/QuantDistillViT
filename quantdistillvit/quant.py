@@ -212,11 +212,16 @@ def _observer_quantize_weight(weight: torch.Tensor, scheme: str) -> tuple[torch.
     return deq, scale
 
 
+def int8_backend() -> str:
+    """PyTorch's INT8 CPU engine for this machine: ``x86`` on Intel/AMD, else ``qnnpack``."""
+    return "x86" if "x86" in torch.backends.quantized.supported_engines else "qnnpack"
+
+
 def ptq_int8(
     model: nn.Module,
     calib_loader: DataLoader,
     n_batches: int = 8,
-    backend: str = "qnnpack",
+    backend: str | None = None,
 ) -> nn.Module:
     """FX graph-mode static INT8 PTQ with observer calibration.
 
@@ -224,7 +229,7 @@ def ptq_int8(
         model: FP32 model (typically the folded variant).
         calib_loader: Calibration dataloader yielding the standard batch dict.
         n_batches: Number of calibration batches.
-        backend: Quantized engine (``qnnpack`` is available on this build).
+        backend: Quantized engine; defaults to :func:`int8_backend`.
 
     Returns:
         Converted quantized module.  Failure is propagated so callers can log a
@@ -234,8 +239,9 @@ def ptq_int8(
     from torch.ao.quantization.qconfig_mapping import QConfigMapping
     from torch.ao.quantization.quantize_fx import convert_fx, prepare_fx
 
+    backend = backend or int8_backend()
     torch.backends.quantized.engine = backend
-    candidate = copy.deepcopy(model).eval()
+    candidate = copy.deepcopy(model).cpu().eval()
     example = (torch.randn(1, 3, model.cfg.img_size, model.cfg.img_size),)
     qconfig = get_default_qconfig(backend)
     mapping = QConfigMapping().set_global(qconfig)
@@ -262,8 +268,8 @@ def parity_report(
     Returns per-head ``max_abs_err``, ``mean_abs_err``, ``cosine_sim`` and
     ``rel_l2`` plus the number of elements compared.
     """
-    ref_model.eval()
-    cand_model.eval()
+    ref_model.to(device).eval()
+    cand_model.to(device).eval()
     errors: dict[str, list[torch.Tensor]] = {"seg": [], "cls": [], "binary": []}
     refs: dict[str, list[torch.Tensor]] = {"seg": [], "cls": [], "binary": []}
     with torch.no_grad():
@@ -274,8 +280,8 @@ def parity_report(
             ref = ref_model(images)
             cand = cand_model(images)
             for head in errors:
-                errors[head].append((cand[head] - ref[head]).reshape(-1).float())
-                refs[head].append(ref[head].reshape(-1).float())
+                errors[head].append((cand[head] - ref[head]).reshape(-1).float().cpu())
+                refs[head].append(ref[head].reshape(-1).float().cpu())
     report: dict[str, Any] = {}
     for head in errors:
         err = torch.cat(errors[head])
@@ -352,6 +358,7 @@ __all__ = [
     "compression_ratio",
     "export_weight_scales",
     "fold_norms",
+    "int8_backend",
     "model_size_bytes_variant",
     "parity_report",
     "ptq_int8",
