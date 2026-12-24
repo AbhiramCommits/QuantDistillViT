@@ -165,8 +165,8 @@ def quantize_onnx_int8(
 ) -> Path:
     """Static QDQ INT8 quantization via onnxruntime.quantization.
 
-    ``symmetric`` gives signed activations with zero point 0 and leaves biases in FP32,
-    which is the form TensorRT accepts.
+    ``symmetric`` gives signed activations with zero point 0, leaves biases in FP32 and
+    quantizes only layers with weights, which is the form TensorRT accepts.
     """
     from onnxruntime.quantization import (
         CalibrationDataReader,
@@ -192,6 +192,7 @@ def quantize_onnx_int8(
         per_channel=True,
         activation_type=QuantType.QInt8 if symmetric else QuantType.QUInt8,
         weight_type=QuantType.QInt8,
+        op_types_to_quantize=["Conv", "MatMul", "Gemm"] if symmetric else None,
         extra_options={"ActivationSymmetric": symmetric, "QuantizeBias": not symmetric},
     )
     LOGGER.info("quantized ONNX model to %s (%.3f MB)", output_path, output_path.stat().st_size / 1e6)

@@ -2,6 +2,8 @@
 
 PyTorch FP32/FP16, torchao INT4, bitsandbytes INT8/NF4 and TensorRT FP32/FP16/INT8. Every
 accuracy is measured on the variant's own outputs over the full test split.
+
+Needs TensorRT 10: version 11 has no FP16 flag.
 """
 
 from __future__ import annotations
@@ -90,21 +92,30 @@ class TensorRTModel(nn.Module):
 
 
 def torchao_int4(model: nn.Module) -> nn.Module:
-    """Linear weights in torchao's INT4 format, activations in bfloat16."""
+    """Linear weights in torchao's INT4 format, activations in bfloat16.
+
+    The tiled format also runs on GPUs older than Hopper. The default format does not.
+    """
     from torchao.quantization import Int4WeightOnlyConfig, quantize_
 
     model = copy.deepcopy(model).cuda().to(torch.bfloat16)
-    quantize_(model, Int4WeightOnlyConfig(group_size=32))
+    quantize_(
+        model, Int4WeightOnlyConfig(group_size=32, int4_packing_format="tile_packed_to_4d")
+    )
     return Cast(model, torch.bfloat16)
 
 
 def bitsandbytes_model(model: nn.Module, bits: int) -> nn.Module:
-    """Replace every Linear with a bitsandbytes 8-bit or NF4 layer."""
+    """Replace the Linear layers with bitsandbytes 8-bit or NF4 layers.
+
+    The 8-bit kernel fails on a batch when the output size is not a multiple of 4. That is
+    the case for the three output heads, so they stay in FP16 there.
+    """
     import bitsandbytes as bnb
 
     model = copy.deepcopy(model).half()
     for name, module in list(model.named_modules()):
-        if not isinstance(module, nn.Linear):
+        if not isinstance(module, nn.Linear) or (bits == 8 and module.out_features % 4):
             continue
         size = (module.in_features, module.out_features, module.bias is not None)
         if bits == 4:

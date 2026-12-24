@@ -83,12 +83,21 @@ def main() -> None:
     parser.add_argument("--warmup", type=int, default=20)
     parser.add_argument("--iters", type=int, default=200)
     parser.add_argument("--batch-size", type=int, default=8)
+    parser.add_argument(
+        "--threads",
+        type=int,
+        default=0,
+        help="CPU threads for PyTorch and ONNX Runtime. Set it in a container: both count the "
+        "host's cores, not the CPU limit.",
+    )
     parser.add_argument("--out", default="results/latency.json")
     parser.add_argument("--md", default="results/latency_table.md")
     parser.add_argument("--plot", default="artifacts/plots/pareto.png")
     args = parser.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+    if args.threads:
+        torch.set_num_threads(args.threads)
     base_cfg = load_config(args.config)
     student, ckpt_cfg, _ = load_checkpoint(checkpoint_dir() / "student.pt")
     cfg = student_cfg(
@@ -150,10 +159,10 @@ def main() -> None:
     int8_onnx = quantize_onnx_int8(
         fp32_onnx, "artifacts/onnx/student_int8.onnx", loaders["train"], n_batches=8
     )
-    ort_fp32 = make_onnx_session(fp32_onnx)
-    ort_int8 = make_onnx_session(int8_onnx)
+    ort_fp32 = make_onnx_session(fp32_onnx, args.threads)
+    ort_int8 = make_onnx_session(int8_onnx, args.threads)
     int4_onnx = quantize_onnx_int4(fp32_onnx, "artifacts/onnx/student_int4.onnx")
-    ort_int4 = make_onnx_session(int4_onnx)
+    ort_int4 = make_onnx_session(int4_onnx, args.threads)
 
     # Verify that ONNX FP32 matches PyTorch before reporting its latency.
     parity = _onnx_parity(folded, ort_fp32, loaders["test"], cfg.img_size)

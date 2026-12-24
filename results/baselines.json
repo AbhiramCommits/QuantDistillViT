@@ -3,14 +3,14 @@
     "params": 2727402,
     "size_mb": 10.4042,
     "test": {
-      "seg_miou": 0.6027062022477514,
-      "pixel_acc": 0.940190315246582,
-      "cls_top1": 0.333984375,
-      "binary_f1": 0.9933920704845814,
-      "n_samples": 512,
-      "multi_task_score": 0.6433608825774443
+      "seg_miou": 0.4467335038468647,
+      "pixel_acc": 0.7598183155059814,
+      "cls_top1": 0.16816571354866028,
+      "binary_f1": 0.8036511944066808,
+      "n_samples": 3669,
+      "multi_task_score": 0.47285013726740194
     },
-    "multi_task_score": 0.6433608825774443,
+    "multi_task_score": 0.47285013726740194,
     "role": "teacher",
     "config": {
       "dim": 192,
@@ -18,32 +18,32 @@
       "heads": 3,
       "img_size": 64,
       "patch": 8,
-      "epochs": 20,
+      "epochs": 30,
       "batch_size": 64,
       "lr": 0.0006,
       "seed": 42
     },
-    "train_time_s": 159.191,
-    "best_epoch": 20,
-    "best_val_score": 0.6386152655623409,
+    "train_time_s": 68.805,
+    "best_epoch": 16,
+    "best_val_score": 0.48094167070957355,
     "checkpoint": "artifacts/ckpt/teacher.pt",
-    "dataset_source": "synthetic-road-scene",
-    "n_train": 2048,
-    "n_test": 512,
+    "dataset_source": "oxford-iiit-pet",
+    "n_train": 3312,
+    "n_test": 3669,
     "fp32_size_bytes": 10909608
   },
   "student": {
     "params": 476490,
     "size_mb": 1.8177,
     "test": {
-      "seg_miou": 0.5320914016945512,
-      "pixel_acc": 0.9350953102111816,
-      "cls_top1": 0.31640625,
-      "binary_f1": 0.9956043956043955,
-      "n_samples": 512,
-      "multi_task_score": 0.6147006824329823
+      "seg_miou": 0.44307243946443764,
+      "pixel_acc": 0.7569211721420288,
+      "cls_top1": 0.16216953098773956,
+      "binary_f1": 0.7908264136022144,
+      "n_samples": 3669,
+      "multi_task_score": 0.4653561280181305
     },
-    "multi_task_score": 0.6147006824329823,
+    "multi_task_score": 0.4653561280181305,
     "role": "student",
     "config": {
       "dim": 96,
@@ -51,22 +51,22 @@
       "heads": 3,
       "img_size": 64,
       "patch": 8,
-      "epochs": 12,
+      "epochs": 30,
       "batch_size": 64,
       "lr": 0.0006,
       "seed": 42
     },
-    "train_time_s": 36.114,
-    "best_epoch": 11,
-    "best_val_score": 0.6098445776051661,
+    "train_time_s": 55.811,
+    "best_epoch": 30,
+    "best_val_score": 0.48717537601493427,
     "checkpoint": "artifacts/ckpt/student.pt",
-    "dataset_source": "synthetic-road-scene",
-    "n_train": 2048,
-    "n_test": 512,
+    "dataset_source": "oxford-iiit-pet",
+    "n_train": 3312,
+    "n_test": 3669,
     "fp32_size_bytes": 1905960
   },
   "comparison": {
-    "delta_multi_task_score_student_minus_teacher": -0.028660200144462022,
+    "delta_multi_task_score_student_minus_teacher": -0.0074940092492714605,
     "size_ratio_teacher_over_student": 5.7238
   }
 }

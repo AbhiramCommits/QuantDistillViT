@@ -104,13 +104,6 @@ def main() -> None:
     )
     run(
         [
-            python, "scripts/summarize.py", "--csv", str(results / "ablations.csv"),
-            "--out", str(results / "headline_summary.json"),
-        ],
-        env,
-    )
-    run(
-        [
             python, "scripts/run_qlora.py", "--config", args.config, "--epochs", str(qlora_epochs),
             "--out", str(results / "qlora_results.json"), *synthetic_flag, *split_flags,
         ],
