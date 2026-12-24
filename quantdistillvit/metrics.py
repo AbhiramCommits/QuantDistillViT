@@ -73,7 +73,7 @@ def evaluate(model: nn.Module, loader: DataLoader, device: str | torch.device = 
     top-1 accuracy and binary F1, so every task contributes on the same 0-1 scale.
     """
     device = torch.device(device)
-    preds, targets = _predict(model, loader, device)
+    preds, targets = _predict(model.to(device), loader, device)
     result = {
         "seg_miou": seg_miou(preds["seg"], targets["seg"]),
         "pixel_acc": pixel_acc(preds["seg"], targets["seg"]),

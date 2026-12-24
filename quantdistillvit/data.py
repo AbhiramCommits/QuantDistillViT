@@ -1,4 +1,4 @@
-"""Three-task perception data: Oxford-IIIT Pet with a deterministic synthetic fallback.
+"""Three-task perception data: Oxford-IIIT Pet, or synthetic scenes when asked for.
 
 Both data paths return batches as dictionaries::
 
@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import logging
 import os
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -24,43 +25,57 @@ from .utils import set_seed
 
 LOGGER = logging.getLogger(__name__)
 
-# Oxford-IIIT Pet has 12 cat breeds followed by 25 dog breeds in sorted order.
-PET_NUM_CAT_BREEDS = 12
-
 
 class PetMultiTask(Dataset):
-    """Oxford-IIIT Pet resized to 64x64 with category, trimap and species labels."""
+    """Oxford-IIIT Pet with breed, trimap and species labels.
+
+    Images are decoded and resized once, then kept in memory and in a cache file under
+    ``root`` so later runs do not repeat the work.
+    """
 
     def __init__(self, root: str, split: str, img_size: int, download: bool = True) -> None:
-        from torchvision.datasets import OxfordIIITPet
-
-        self.ds = OxfordIIITPet(
-            root=root,
-            split=split,
-            target_types=("category", "segmentation"),
-            download=download,
-        )
-        self.img_size = img_size
+        cache = Path(root) / f"pet_{split}_{img_size}.pt"
+        if not cache.exists():
+            _cache_pet(root, split, img_size, download, cache)
+        self.data = torch.load(cache)
 
     def __len__(self) -> int:
-        return len(self.ds)
+        return len(self.data["cls"])
 
     def __getitem__(self, index: int) -> dict[str, torch.Tensor]:
-        image, (category, mask) = self.ds[index]
-        image = image.convert("RGB").resize((self.img_size, self.img_size), Image.BILINEAR)
-        mask = mask.resize((self.img_size, self.img_size), Image.NEAREST)
-        img = np.asarray(image, dtype=np.float32).transpose(2, 0, 1) / 255.0
-        seg = np.asarray(mask, dtype=np.int64)
-        # torchvision trimap: 1=pet, 2=background, 3=boundary -> 0/1/2.
-        seg = np.where(seg == 1, 1, np.where(seg == 2, 0, 2)).astype(np.int64)
-        label = int(category) - 1
-        binary = int(label >= PET_NUM_CAT_BREEDS)
         return {
-            "image": torch.from_numpy(img),
-            "seg": torch.from_numpy(seg),
-            "cls": torch.tensor(label, dtype=torch.long),
-            "binary": torch.tensor(binary, dtype=torch.long),
+            "image": self.data["image"][index].float() / 255.0,
+            "seg": self.data["seg"][index].long(),
+            "cls": self.data["cls"][index],
+            "binary": self.data["binary"][index],
         }
+
+
+def _cache_pet(root: str, split: str, img_size: int, download: bool, path: Path) -> None:
+    from torchvision.datasets import OxfordIIITPet
+
+    ds = OxfordIIITPet(
+        root=root,
+        split=split,
+        target_types=("category", "binary-category", "segmentation"),
+        download=download,
+    )
+    images, masks, breeds, species = [], [], [], []
+    for image, (breed, is_dog, mask) in ds:
+        image = image.convert("RGB").resize((img_size, img_size), Image.BILINEAR)
+        trimap = np.asarray(mask.resize((img_size, img_size), Image.NEAREST))
+        images.append(torch.from_numpy(np.array(image)).permute(2, 0, 1))
+        # Trimap values: 1 = pet, 2 = background, 3 = boundary.
+        masks.append(torch.from_numpy(np.select([trimap == 1, trimap == 3], [1, 2], 0)))
+        breeds.append(int(breed))  # torchvision already returns 0..36
+        species.append(int(is_dog))
+    data = {
+        "image": torch.stack(images),
+        "seg": torch.stack(masks).to(torch.uint8),
+        "cls": torch.tensor(breeds),
+        "binary": torch.tensor(species),
+    }
+    torch.save(data, path)
 
 
 class SyntheticRoadScene(Dataset):
@@ -204,7 +219,7 @@ def _build_synthetic(cfg: Config) -> tuple[dict[str, DataLoader], dict[str, Any]
     }
     info = {
         "source": "synthetic-road-scene",
-        "reason": "QDV_SYNTHETIC=1 or Oxford-IIIT Pet unavailable",
+        "reason": "requested with --synthetic or QDV_SYNTHETIC=1",
         "splits": sizes,
         "num_classes": cfg.num_classes,
         "seg_classes": cfg.seg_classes,
@@ -236,7 +251,7 @@ def _build_pet(cfg: Config) -> tuple[dict[str, DataLoader], dict[str, Any]]:
     }
     info = {
         "source": "oxford-iiit-pet",
-        "reason": "primary dataset downloaded successfully",
+        "reason": "default dataset, official trainval/test split",
         "splits": {"train": len(train_ds), "val": len(val_ds), "test": len(test_ds)},
         "num_classes": cfg.num_classes,
         "seg_classes": cfg.seg_classes,
@@ -250,26 +265,13 @@ def _build_pet(cfg: Config) -> tuple[dict[str, DataLoader], dict[str, Any]]:
 def get_dataloaders(cfg: Config) -> dict[str, Any]:
     """Build train/val/test loaders for the three tasks.
 
-    The Oxford-IIIT Pet download is attempted unless ``QDV_SYNTHETIC=1`` or
-    ``cfg.synthetic`` is set.  Any download/decoding error is logged and the
-    deterministic synthetic road-scene dataset is used instead.  The returned
-    dict contains ``train``, ``val``, ``test`` and an ``info`` entry describing
-    the source actually used.
+    Oxford-IIIT Pet is downloaded on first use. Synthetic road scenes are used only when
+    ``QDV_SYNTHETIC=1`` or ``cfg.synthetic`` is set; a failed download raises. The returned
+    dict contains ``train``, ``val``, ``test`` and an ``info`` entry describing the source.
     """
     set_seed(cfg.seed)
-    force_synthetic = os.environ.get("QDV_SYNTHETIC", "0") == "1" or cfg.synthetic
-    if force_synthetic:
-        LOGGER.info("Using synthetic road-scene dataset (forced)")
-        loaders, info = _build_synthetic(cfg)
-    else:
-        try:
-            LOGGER.info("Attempting Oxford-IIIT Pet download/load at %s", cfg.data_root)
-            loaders, info = _build_pet(cfg)
-            LOGGER.info("Using Oxford-IIIT Pet: %s", info["splits"])
-        except Exception as exc:  # pragma: no cover - depends on network
-            LOGGER.warning("Oxford-IIIT Pet unavailable (%s); falling back to synthetic", exc)
-            loaders, info = _build_synthetic(cfg)
-            info["download_error"] = f"{type(exc).__name__}: {exc}"
+    synthetic = os.environ.get("QDV_SYNTHETIC", "0") == "1" or cfg.synthetic
+    loaders, info = _build_synthetic(cfg) if synthetic else _build_pet(cfg)
     loaders["info"] = info
     LOGGER.info("Dataset source=%s splits=%s", info["source"], info["splits"])
     return loaders

@@ -11,7 +11,7 @@ batch_size: 64
 lr: 0.0006
 weight_decay: 0.05
 epochs: 12
-device: cpu
+device: auto
 num_classes: 37
 seg_classes: 3
 w_seg: 1.0

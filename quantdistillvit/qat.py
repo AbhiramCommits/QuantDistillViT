@@ -121,6 +121,7 @@ def convert_quantized(model: nn.Module) -> nn.Module:
     """
     bits = int(getattr(model, "qdv_w_bits", 8))
     depth = int(model.qdv_cfg.depth)
+    model.cpu()
     if bits == 8:
         torch.backends.quantized.engine = "qnnpack"
         model.eval()
@@ -130,6 +131,8 @@ def convert_quantized(model: nn.Module) -> nn.Module:
         converted.qdv_simulated = False  # type: ignore[attr-defined]
         return attach_hidden_capture(converted, depth)
     model.eval()
+    # Otherwise the activation ranges keep adapting to the data being scored.
+    freeze_observers(model)
     model.qdv_simulated = True  # type: ignore[attr-defined]
     return model
 

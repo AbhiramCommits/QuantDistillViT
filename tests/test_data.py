@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import numpy as np
+import pytest
 import torch
+from PIL import Image
 
 from quantdistillvit.config import Config
-from quantdistillvit.data import SyntheticRoadScene, get_dataloaders
+from quantdistillvit.data import PetMultiTask, SyntheticRoadScene, get_dataloaders
 
 
 def tiny_config(**overrides) -> Config:
@@ -59,3 +62,33 @@ def test_dataloader_order_is_reproducible():
     batch_b = next(iter(loader_b))
     assert torch.equal(batch_a["image"], batch_b["image"])
     assert torch.equal(batch_a["seg"], batch_b["seg"])
+
+
+class _FakePet:
+    """Two samples in torchvision's format: breed 0 is a cat, breed 1 a dog."""
+
+    def __init__(self, **kwargs) -> None:
+        self.kwargs = kwargs
+
+    def __iter__(self):
+        mask = Image.fromarray(np.array([[1, 2], [3, 2]], dtype=np.uint8))
+        for breed, is_dog in ((0, 0), (1, 1)):
+            yield Image.new("RGB", (2, 2), "white"), (breed, is_dog, mask)
+
+
+def test_pet_labels_follow_torchvision(monkeypatch, tmp_path):
+    monkeypatch.setattr("torchvision.datasets.OxfordIIITPet", _FakePet)
+    data = PetMultiTask(str(tmp_path), "test", 2)
+    assert [int(data[i]["cls"]) for i in range(2)] == [0, 1]
+    assert [int(data[i]["binary"]) for i in range(2)] == [0, 1]
+    assert data[0]["seg"].tolist() == [[1, 0], [2, 0]]
+
+
+def test_missing_pet_data_does_not_fall_back_to_synthetic(monkeypatch, tmp_path):
+    def unavailable(**kwargs):
+        raise RuntimeError("no network")
+
+    monkeypatch.delenv("QDV_SYNTHETIC", raising=False)
+    monkeypatch.setattr("torchvision.datasets.OxfordIIITPet", unavailable)
+    with pytest.raises(RuntimeError, match="no network"):
+        get_dataloaders(tiny_config(synthetic=False, data_root=str(tmp_path)))

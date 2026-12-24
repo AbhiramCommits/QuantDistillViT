@@ -18,6 +18,7 @@ from quantdistillvit.quant import (  # noqa: E402
     compression_ratio,
     export_weight_scales,
     fold_norms,
+    int8_backend,
     model_size_bytes_variant,
     parity_report,
     ptq_int8,
@@ -41,7 +42,7 @@ def build_variants(model, cfg, loaders):
     try:
         ptq = ptq_int8(folded, loaders["train"], n_batches=8)
         variants["ptq_int8"] = ptq
-        meta["ptq_int8"] = {"kind": "fx-static-int8", "backend": "qnnpack"}
+        meta["ptq_int8"] = {"kind": "fx-static-int8", "backend": int8_backend()}
     except Exception as exc:  # pragma: no cover - platform dependent
         LOGGER.warning("PTQ-INT8 failed and was skipped: %s", exc)
         meta["ptq_int8"] = {"kind": "skipped", "error": f"{type(exc).__name__}: {exc}"}
